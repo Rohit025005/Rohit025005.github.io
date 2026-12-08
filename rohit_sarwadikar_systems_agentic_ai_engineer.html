@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rohit Sarwadikar — Systems &amp; Agentic AI Engineer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            carbon: '#0a0a0c',
+            panel: '#111114',
+            hairline: '#222228',
+            alabaster: '#f4f4f0',
+            ash: '#9898a3',
+            amberSignal: '#e5a93c',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0a0c;
+      color: #f4f4f0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .hairline-card {
+      background: rgba(17, 17, 20, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #222228;
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+    .hairline-card:hover {
+      border-color: rgba(229, 169, 60, 0.45);
+      background: rgba(22, 22, 27, 0.92);
+      transform: translateY(-2px);
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(244, 244, 240, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 244, 240, 0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .modal-backdrop {
+      background: rgba(6, 6, 8, 0.86);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#e5a93c]/25 selection:text-[#f4f4f0]">
+  <!-- Minimal Editorial Header -->
+  <header class="fixed top-0 inset-x-0 z-40 border-b border-[#222228] bg-[#0a0a0c]/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-3 font-mono text-xs tracking-widest uppercase text-[#f4f4f0]">
+        <span class="w-2 h-2 rounded-full bg-[#e5a93c]"></span>
+        <span>Rohit Sarwadikar</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 font-mono text-xs tracking-wider uppercase text-[#9898a3]">
+        <a href="#achievements" class="hover:text-[#f4f4f0] transition-colors">01. Impact</a>
+        <a href="#projects" class="hover:text-[#f4f4f0] transition-colors">02. Systems</a>
+        <a href="#experience" class="hover:text-[#f4f4f0] transition-colors">03. Background</a>
+        <a href="#skills" class="hover:text-[#f4f4f0] transition-colors">04. Stack</a>
+        <a href="#contact" class="px-3.5 py-1.5 rounded border border-[#e5a93c]/50 text-[#e5a93c] hover:bg-[#e5a93c] hover:text-[#0a0a0c] transition-colors">Contact</a>
+      </nav>
+
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="md:hidden p-2 rounded text-[#9898a3] hover:text-[#f4f4f0] hover:bg-[#16161b] focus:outline-none">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-[#222228] bg-[#0a0a0c] px-5 py-4 space-y-3 font-mono text-xs uppercase tracking-wider">
+      <a href="#achievements" class="block py-1.5 text-[#9898a3] hover:text-[#f4f4f0]">01. Impact</a>
+      <a href="#projects" class="block py-1.5 text-[#9898a3] hover:text-[#f4f4f0]">02. Systems</a>
+      <a href="#experience" class="block py-1.5 text-[#9898a3] hover:text-[#f4f4f0]">03. Background</a>
+      <a href="#skills" class="block py-1.5 text-[#9898a3] hover:text-[#f4f4f0]">04. Stack</a>
+      <a href="#contact" class="block py-1.5 text-[#e5a93c]">Contact</a>
+    </div>
+  </header>
+
+  <!-- Hero Section with Three.js WebGL Topology -->
+  <section id="top" class="relative min-h-screen flex flex-col justify-between pt-28 pb-10 overflow-hidden blueprint-grid border-b border-[#222228]">
+    <canvas id="hero-canvas"></canvas>
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0c]/20 via-transparent to-[#0a0a0c] pointer-events-none z-[1]"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full my-auto py-12">
+      <div class="max-w-3xl space-y-7">
+        <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded border border-[#222228] bg-[#111114]/90 font-mono text-[11px] uppercase tracking-widest text-[#9898a3]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Pune, India &bull; Open for Jan–Jun 2027 Internships &amp; 2027 Roles
+        </div>
+
+        <h1 class="font-serif text-5xl sm:text-7xl lg:text-[5.25rem] font-normal tracking-tight text-[#f4f4f0] leading-[0.98]">
+          Engineering <span class="italic text-[#e5a93c]">reliable</span><br />
+          backend systems &amp; AI agents.
+        </h1>
+
+        <p class="text-[#9898a3] text-base sm:text-lg leading-relaxed max-w-2xl">
+          I'm <strong class="text-[#f4f4f0] font-medium">Rohit Sarwadikar</strong>, a 7th-semester B.E. Computer Engineering undergraduate at SKNCOE (SPPU) with an <strong class="text-[#f4f4f0] font-medium">8.52 CGPA</strong>. I build from first principles—from multi-agent threat intelligence RAG pipelines and audio fingerprinting engines to fault-tolerant distributed storage in Java and Python.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#projects" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#e5a93c] hover:bg-[#eab85c] text-[#0a0a0c] font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+            Explore Systems
+            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+          </a>
+          <a href="https://github.com/Rohit025005" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-[#222228] bg-[#111114]/90 hover:border-[#9898a3] text-[#f4f4f0] font-mono text-xs uppercase tracking-wider transition-colors">
+            <i data-lucide="github" class="w-4 h-4 text-[#e5a93c]"></i>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/rohit-sarwadikar-117234331/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-[#222228] bg-[#111114]/90 hover:border-[#9898a3] text-[#f4f4f0] font-mono text-xs uppercase tracking-wider transition-colors">
+            <i data-lucide="linkedin" class="w-4 h-4 text-[#9898a3]"></i>
+            LinkedIn
+          </a>
+          <button id="copy-email-hero" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-[#222228] bg-[#111114]/90 hover:border-[#9898a3] text-[#f4f4f0] font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer">
+            <i data-lucide="mail" class="w-4 h-4 text-[#9898a3]"></i>
+            Copy Email
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Bottom-Aligned 3D WebGL Telemetry Strip -->
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#222228] bg-[#111114]/85 backdrop-blur-md rounded px-4 py-3">
+        <div class="flex items-center gap-4 font-mono text-[11px] text-[#9898a3]">
+          <span class="uppercase tracking-widest text-[#e5a93c]">WebGL Topology</span>
+          <span class="hidden sm:inline text-[#222228]">|</span>
+          <span>Nodes: <strong id="hud-nodes" class="text-[#f4f4f0]">140</strong></span>
+          <span>Mode: <strong id="hud-mode" class="text-[#f4f4f0]">Neural Mesh</strong></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="scene-mode-group">
+          <button type="button" data-mode="mesh" class="scene-mode-btn px-2.5 py-1 rounded text-[11px] font-mono border border-[#e5a93c]/60 bg-[#e5a93c]/15 text-[#e5a93c] transition-colors">
+            Neural Mesh
+          </button>
+          <button type="button" data-mode="ring" class="scene-mode-btn px-2.5 py-1 rounded text-[11px] font-mono border border-[#222228] bg-[#0a0a0c] text-[#9898a3] hover:text-[#f4f4f0] transition-colors">
+            Cluster Ring
+          </button>
+          <button type="button" data-mode="warp" class="scene-mode-btn px-2.5 py-1 rounded text-[11px] font-mono border border-[#222228] bg-[#0a0a0c] text-[#9898a3] hover:text-[#f4f4f0] transition-colors">
+            Warp Field
+          </button>
+          <button id="toggle-3d-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#222228] bg-[#0a0a0c] hover:border-[#9898a3] text-[11px] font-mono text-[#f4f4f0] transition-colors ml-1">
+            <i id="toggle-3d-icon" data-lucide="pause" class="w-3 h-3 text-[#e5a93c]"></i>
+            <span id="toggle-3d-label">Pause</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01. Achievements & Credentials -->
+  <section id="achievements" class="py-20 max-w-6xl mx-auto px-5 sm:px-8 border-b border-[#222228]">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">01 // Credentials &amp; Impact</span>
+        <h2 class="font-serif text-3xl sm:text-5xl text-[#f4f4f0] mt-2">Verified Milestones</h2>
+      </div>
+      <p class="text-sm text-[#9898a3] max-w-sm">
+        Competitive engineering benchmarks, industry certifications, and academic rigor.
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 border border-[#222228] divide-y sm:divide-y-0 sm:divide-x divide-[#222228] bg-[#111114]/60">
+      <div class="p-6 space-y-3">
+        <div class="flex items-center justify-between font-mono text-xs text-[#e5a93c]">
+          <span>HACKATHON</span>
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+        </div>
+        <div class="font-serif text-4xl text-[#f4f4f0]">#395 <span class="text-xl text-[#9898a3]">/ 1,983</span></div>
+        <h3 class="text-sm font-semibold text-[#f4f4f0]">HackerRank AI Orchestrate</h3>
+        <p class="text-xs text-[#9898a3] leading-relaxed">
+          Top 20% globally in 24-hour AI Orchestrate hackathon for building an autonomous WhatsApp Message Notification Router.
+        </p>
+      </div>
+
+      <div class="p-6 space-y-3">
+        <div class="flex items-center justify-between font-mono text-xs text-[#e5a93c]">
+          <span>CERTIFICATION</span>
+          <i data-lucide="award" class="w-4 h-4"></i>
+        </div>
+        <div class="font-serif text-4xl text-[#f4f4f0]">Oracle</div>
+        <h3 class="text-sm font-semibold text-[#f4f4f0]">Agentic AI Certified</h3>
+        <p class="text-xs text-[#9898a3] leading-relaxed">
+          Verified expertise in tool-calling agents, multi-step orchestration, and RAG-grounded LLM architectures.
+        </p>
+      </div>
+
+      <div class="p-6 space-y-3">
+        <div class="flex items-center justify-between font-mono text-xs text-[#e5a93c]">
+          <span>ACADEMICS</span>
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+        </div>
+        <div class="font-serif text-4xl text-[#f4f4f0]">8.52 <span class="text-xl text-[#9898a3]">CGPA</span></div>
+        <h3 class="text-sm font-semibold text-[#f4f4f0]">B.E. Computer Engineering</h3>
+        <p class="text-xs text-[#9898a3] leading-relaxed">
+          SKNCOE, Savitribai Phule Pune University (2023–2027), maintaining consistent standing through Semester 7.
+        </p>
+      </div>
+
+      <div class="p-6 space-y-3">
+        <div class="flex items-center justify-between font-mono text-xs text-[#e5a93c]">
+          <span>OPEN SOURCE</span>
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+        </div>
+        <div class="font-serif text-4xl text-[#f4f4f0]">17+ <span class="text-xl text-[#9898a3]">Repos</span></div>
+        <h3 class="text-sm font-semibold text-[#f4f4f0]">Systems &amp; AI Tooling</h3>
+        <p class="text-xs text-[#9898a3] leading-relaxed">
+          Public repositories in Python, Java, and TypeScript spanning distributed storage, HTTP proxies, and CTI agents.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. Selected Systems & Projects -->
+  <section id="projects" class="py-20 max-w-6xl mx-auto px-5 sm:px-8 border-b border-[#222228]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">02 // Selected Systems</span>
+        <h2 class="font-serif text-3xl sm:text-5xl text-[#f4f4f0] mt-2">Engineering Architecture</h2>
+      </div>
+
+      <div id="project-filters" class="flex flex-wrap gap-2">
+        <button type="button" data-filter="All" class="filter-btn px-3.5 py-1.5 rounded text-xs font-mono bg-[#e5a93c] text-[#0a0a0c] font-semibold transition-colors">All (12)</button>
+        <button type="button" data-filter="AI & Agents" class="filter-btn px-3.5 py-1.5 rounded text-xs font-mono bg-[#111114] text-[#9898a3] border border-[#222228] hover:text-[#f4f4f0] transition-colors">AI &amp; Agents</button>
+        <button type="button" data-filter="Systems & Infra" class="filter-btn px-3.5 py-1.5 rounded text-xs font-mono bg-[#111114] text-[#9898a3] border border-[#222228] hover:text-[#f4f4f0] transition-colors">Systems &amp; Infra</button>
+        <button type="button" data-filter="Backend & APIs" class="filter-btn px-3.5 py-1.5 rounded text-xs font-mono bg-[#111114] text-[#9898a3] border border-[#222228] hover:text-[#f4f4f0] transition-colors">Backend &amp; APIs</button>
+      </div>
+    </div>
+
+    <div id="projects-grid" class="grid md:grid-cols-2 gap-5"></div>
+  </section>
+
+  <!-- 03. Experience & Academic Background -->
+  <section id="experience" class="py-20 max-w-6xl mx-auto px-5 sm:px-8 border-b border-[#222228]">
+    <div class="mb-12">
+      <span class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">03 // Background</span>
+      <h2 class="font-serif text-3xl sm:text-5xl text-[#f4f4f0] mt-2">Experience &amp; Education</h2>
+    </div>
+
+    <div class="divide-y divide-[#222228] border-t border-b border-[#222228]">
+      <div class="py-7 grid md:grid-cols-12 gap-4 items-start">
+        <div class="md:col-span-4 font-mono text-xs uppercase tracking-wider text-[#9898a3]">
+          Industry Internship
+        </div>
+        <div class="md:col-span-8 space-y-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="text-lg font-semibold text-[#f4f4f0]">Front End Developer Intern &mdash; <span class="text-[#e5a93c]">Usability Designs</span></h3>
+          </div>
+          <p class="text-sm text-[#9898a3] leading-relaxed">
+            Built production web interfaces and integrated real-time backend data flows using React, Next.js, TypeScript, and Firebase.
+          </p>
+        </div>
+      </div>
+
+      <div class="py-7 grid md:grid-cols-12 gap-4 items-start">
+        <div class="md:col-span-4 font-mono text-xs uppercase tracking-wider text-[#9898a3]">
+          Oct 2024 &ndash; Oct 2025
+        </div>
+        <div class="md:col-span-8 space-y-2">
+          <h3 class="text-lg font-semibold text-[#f4f4f0]">Cloud Computing Member &mdash; <span class="text-[#e5a93c]">GDG SKNCOE</span></h3>
+          <p class="text-sm text-[#9898a3] leading-relaxed">
+            Organized and managed technical cloud computing seminars, developer workshops, and campus tech fests.
+          </p>
+        </div>
+      </div>
+
+      <div class="py-7 grid md:grid-cols-12 gap-4 items-start">
+        <div class="md:col-span-4 font-mono text-xs uppercase tracking-wider text-[#9898a3]">
+          2023 &ndash; 2027 &bull; 8.52 CGPA
+        </div>
+        <div class="md:col-span-8 space-y-2">
+          <h3 class="text-lg font-semibold text-[#f4f4f0]">B.E. Computer Engineering &mdash; <span class="text-[#e5a93c]">SKNCOE, SPPU</span></h3>
+          <p class="text-sm text-[#9898a3] leading-relaxed">
+            Smt. Kashibai Navale College of Engineering, Pune. Core coursework in Distributed Systems, Operating Systems, Software Testing &amp; QA, and Machine Learning.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. Technical Matrix -->
+  <section id="skills" class="py-20 max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="mb-12">
+      <span class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">04 // Capabilities</span>
+      <h2 class="font-serif text-3xl sm:text-5xl text-[#f4f4f0] mt-2">Technical Matrix</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 border border-[#222228] divide-y sm:divide-y-0 sm:divide-x divide-[#222228] bg-[#111114]/60">
+      <div class="p-6 space-y-4">
+        <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">Languages</h3>
+        <ul class="space-y-2 text-sm text-[#f4f4f0] font-mono">
+          <li>Python</li>
+          <li>Java</li>
+          <li>TypeScript</li>
+          <li>JavaScript</li>
+          <li>C++</li>
+        </ul>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">Backend &amp; Web</h3>
+        <ul class="space-y-2 text-sm text-[#f4f4f0] font-mono">
+          <li>FastAPI</li>
+          <li>Node.js / Express</li>
+          <li>Spring Boot</li>
+          <li>React / Next.js</li>
+        </ul>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">Data &amp; Infra</h3>
+        <ul class="space-y-2 text-sm text-[#f4f4f0] font-mono">
+          <li>PostgreSQL / MySQL</li>
+          <li>MongoDB / SQLite</li>
+          <li>Firebase</li>
+          <li>Docker</li>
+        </ul>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c]">AI &amp; Systems</h3>
+        <ul class="space-y-2 text-sm text-[#f4f4f0] font-mono">
+          <li>Agentic AI / RAG</li>
+          <li>MITRE ATT&amp;CK / Sigma</li>
+          <li>Distributed Storage</li>
+          <li>HTTP Reverse Proxies</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial Footer -->
+  <footer id="contact" class="py-16 border-t border-[#222228] bg-[#070709]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-2">
+        <h2 class="font-serif text-3xl text-[#f4f4f0]">Let's build resilient systems.</h2>
+        <p class="text-sm text-[#9898a3]">
+          Pune, India &bull; Open to Pune, Bengaluru, and remote engineering roles.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="copy-email-footer" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-[#e5a93c]/40 bg-[#e5a93c]/10 text-[#e5a93c] hover:bg-[#e5a93c] hover:text-[#0a0a0c] text-xs font-mono transition-colors cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          rohitsarwadikar@gmail.com
+        </button>
+        <a href="https://github.com/Rohit025005" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded border border-[#222228] bg-[#111114] text-[#9898a3] hover:text-[#f4f4f0] hover:border-[#9898a3]" aria-label="GitHub">
+          <i data-lucide="github" class="w-4 h-4"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/rohit-sarwadikar-117234331/" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded border border-[#222228] bg-[#111114] text-[#9898a3] hover:text-[#f4f4f0] hover:border-[#9898a3]" aria-label="LinkedIn">
+          <i data-lucide="linkedin" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div id="project-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#111114] border border-[#222228] rounded max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-category" class="font-mono text-xs uppercase tracking-wider text-[#e5a93c]"></span>
+          <h3 id="modal-title" class="font-serif text-3xl text-[#f4f4f0] mt-1"></h3>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Close modal" class="p-1.5 rounded text-[#9898a3] hover:text-[#f4f4f0] hover:bg-[#1c1c21]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="modal-desc" class="text-sm text-[#9898a3] leading-relaxed"></p>
+      <div id="modal-highlights" class="space-y-2 text-xs text-[#f4f4f0] bg-[#0a0a0c] rounded p-4 border border-[#222228]"></div>
+      <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+      <div class="pt-2 flex justify-end">
+        <a id="modal-link" href="https://github.com/Rohit025005" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#e5a93c] hover:bg-[#eab85c] text-[#0a0a0c] font-mono text-xs font-semibold uppercase tracking-wider transition-colors">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          View Repository
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded border border-[#e5a93c]/50 bg-[#111114] text-[#e5a93c] text-xs font-mono shadow-lg">
+    Copied rohitsarwadikar@gmail.com
+  </div>
+
+  <script>
+    const PROJECTS = [
+      {
+        id: 'cti-rag',
+        name: 'CTI-rag',
+        category: 'AI & Agents',
+        language: 'Python',
+        badge: 'Final Year Project',
+        description: 'Multi-agent Cyber Threat Intelligence RAG pipeline that extracts attacker behaviours from threat reports, maps them to MITRE ATT&CK techniques, and generates validated Sigma and YARA detection rules.',
+        highlights: [
+          '4-agent orchestrator with automated pySigma & YARA syntax retry loop',
+          'ChromaDB vector retrieval over MITRE ATT&CK v20 techniques',
+          'Evaluated against plain-LLM baselines on precision, recall, and rule validity'
+        ],
+        tags: ['Python', 'Multi-Agent', 'RAG', 'MITRE ATT&CK', 'Sigma / YARA'],
+        url: 'https://github.com/Rohit025005/CTI-rag'
+      },
+      {
+        id: 'dfs-java',
+        name: 'Distributed-file-storage-system',
+        category: 'Systems & Infra',
+        language: 'Java',
+        badge: 'Systems Core',
+        description: 'Fault-tolerant distributed file storage engine written in Java, implementing 64KB block chunking, round-robin replication across storage nodes, and automatic failover recovery.',
+        highlights: [
+          '64KB deterministic file chunking and block metadata indexing',
+          'Round-robin replication strategy for balanced node utilization',
+          'Automatic failover detection to preserve read availability'
+        ],
+        tags: ['Java', 'Distributed Systems', 'Replication', 'Failover'],
+        url: 'https://github.com/Rohit025005/Distributed-file-storage-system'
+      },
+      {
+        id: 'flux-cli',
+        name: 'Flux-CLI',
+        category: 'AI & Agents',
+        language: 'JavaScript',
+        badge: 'Pinned',
+        description: 'AI-powered command-line tool featuring conversational chat, tool-augmented execution (Google Search, code execution, URL analysis), autonomous app generation, and saved conversation history.',
+        highlights: [
+          'Three operational modes: chat, tool-augmented reasoning, and app generation',
+          'Persistent conversation history backed by PostgreSQL & BetterAuth',
+          'Built with Node.js, Express, Next.js, and Commander.js'
+        ],
+        tags: ['Node.js', 'Commander.js', 'PostgreSQL', 'Next.js', 'BetterAuth'],
+        url: 'https://github.com/Rohit025005/Flux-CLI'
+      },
+      {
+        id: 'whatsapp-router',
+        name: 'Message-Notification-Router',
+        category: 'AI & Agents',
+        language: 'Python',
+        badge: 'Top 20% (#395/1,983)',
+        description: 'AI-Powered WhatsApp Message Notification Router built during HackerRank’s 24-hour AI Orchestrate hackathon, ranking #395 out of 1,983 competing teams.',
+        highlights: [
+          'Classifies and prioritizes incoming messages using LLM orchestration',
+          'Routes urgent notifications autonomously based on context rules',
+          'Engineered and shipped end-to-end in 24 hours'
+        ],
+        tags: ['Python', 'AI Orchestration', 'Hackathon Top 20%', 'Routing'],
+        url: 'https://github.com/Rohit025005/Message-Notification-Router'
+      },
+      {
+        id: 'caching-proxy',
+        name: 'caching-reverse-proxy',
+        category: 'Systems & Infra',
+        language: 'Python',
+        badge: 'Pinned',
+        description: 'CLI-based HTTP reverse proxy server featuring in-memory request caching, canonical cache keys, and configurable header filtering.',
+        highlights: [
+          'In-memory cache layer with canonical key normalization',
+          'Clean header filtering and upstream forwarding in Python',
+          'CLI flags for port binding, origin URL, and cache invalidation'
+        ],
+        tags: ['Python', 'HTTP', 'Reverse Proxy', 'Caching'],
+        url: 'https://github.com/Rohit025005/caching-reverse-proxy'
+      },
+      {
+        id: 'evidence-review',
+        name: 'Multi-Modal-Evidence-Review',
+        category: 'AI & Agents',
+        language: 'Python',
+        badge: 'Pinned',
+        description: 'Multi-modal claim verification system that evaluates damage claims across car, laptop, and package categories using images, claim conversation, user history, and evidence rules.',
+        highlights: [
+          'Cross-references visual evidence with conversational claim context',
+          'Enforces minimum evidence thresholds per asset category',
+          'Tracks user claim history for consistency checks'
+        ],
+        tags: ['Python', 'Multi-Modal AI', 'Verification', 'HackerRank'],
+        url: 'https://github.com/Rohit025005/Multi-Modal-Evidence-Review-hackerrank'
+      },
+      {
+        id: 'echotag',
+        name: 'EchoTag Audio Fingerprinting',
+        category: 'Systems & Infra',
+        language: 'Python',
+        badge: 'In Progress',
+        description: '11-phase Shazam-style audio recognition engine implementing WAV decoding, FFT spectrograms, constellation peak extraction, anchor-target hashing, SQLite indexing, FastAPI, and live mic capture.',
+        highlights: [
+          'Core DSP pipeline (Phases 1–9) built using Python 3.11+ standard library',
+          'FastAPI + Uvicorn REST API (Phase 10) and live mic capture via sounddevice',
+          'Inspired by Avery Wang’s 2003 audio fingerprinting architecture'
+        ],
+        tags: ['Python', 'FFT / DSP', 'SQLite', 'FastAPI', 'NumPy'],
+        url: 'https://github.com/Rohit025005'
+      },
+      {
+        id: 'proxylogiq',
+        name: 'ProxyLogIQ',
+        category: 'Systems & Infra',
+        language: 'Java',
+        badge: 'Pinned',
+        description: 'Java-based proxy log intelligence and parsing utility built for structured inspection of proxy traffic logs.',
+        highlights: [
+          'Modular Java architecture for parsing and analyzing proxy logs',
+          'Pinned showcase repository on GitHub'
+        ],
+        tags: ['Java', 'Log Analysis', 'Systems'],
+        url: 'https://github.com/Rohit025005/ProxyLogIQ'
+      },
+      {
+        id: 'log-anomaly',
+        name: 'Log-Anomaly-Detector-',
+        category: 'AI & Agents',
+        language: 'Python',
+        badge: 'Pinned',
+        description: 'Python pipeline for automated anomaly detection across system and application logs.',
+        highlights: [
+          'Identifies abnormal patterns and outliers in structured/unstructured logs',
+          'Pinned showcase repository on GitHub'
+        ],
+        tags: ['Python', 'Anomaly Detection', 'Observability'],
+        url: 'https://github.com/Rohit025005/Log-Anomaly-Detector-'
+      },
+      {
+        id: 'sub-tracking',
+        name: 'subscription-tracking-api',
+        category: 'Backend & APIs',
+        language: 'JavaScript',
+        badge: 'Pinned',
+        description: 'Backend API for automated subscription renewal email alerts using Upstash QStash, Resend, and Nodemailer.',
+        highlights: [
+          'Scheduled workflow triggers powered by QStash',
+          'Transactional email delivery via Resend and Nodemailer'
+        ],
+        tags: ['JavaScript', 'QStash', 'Resend', 'Nodemailer', 'REST API'],
+        url: 'https://github.com/Rohit025005/subscription-tracking-api'
+      },
+      {
+        id: 'auth-api',
+        name: 'Auth-api',
+        category: 'Backend & APIs',
+        language: 'JavaScript',
+        badge: 'Security',
+        description: 'Production-oriented authentication service implementing JWT tokens, two-factor authentication (2FA), and role-based access control (RBAC).',
+        highlights: [
+          'Stateless JWT authentication with refresh & role guards',
+          'Two-factor authentication (2FA) verification flow'
+        ],
+        tags: ['JavaScript', 'JWT', '2FA', 'RBAC', 'Node.js'],
+        url: 'https://github.com/Rohit025005/Auth-api'
+      },
+      {
+        id: 'postly',
+        name: 'Postly',
+        category: 'Backend & APIs',
+        language: 'Python',
+        badge: 'Full Stack',
+        description: 'Full-stack social media platform with real-time feed, media uploads, and user authentication built with FastAPI, SQLAlchemy, Cloudinary, JWT, and React.',
+        highlights: [
+          'FastAPI + SQLAlchemy backend with JWT user authentication',
+          'Cloudinary media pipeline for image and video posts'
+        ],
+        tags: ['FastAPI', 'SQLAlchemy', 'Cloudinary', 'JWT', 'React'],
+        url: 'https://github.com/Rohit025005/Postly'
+      }
+    ];
+
+    const state = {
+      activeFilter: 'All',
+      sceneMode: 'mesh',
+      isPlaying: true,
+      selectedProject: null,
+    };
+
+    const projectsGrid = document.getElementById('projects-grid');
+    function renderProjects() {
+      const filtered = state.activeFilter === 'All'
+        ? PROJECTS
+        : PROJECTS.filter((p) => p.category === state.activeFilter);
+
+      projectsGrid.innerHTML = filtered.map((p, idx) => `
+        <article class="hairline-card rounded p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px]">
+              <span class="text-[#e5a93c]">${String(idx + 1).padStart(2, '0')} // ${p.category.toUpperCase()}</span>
+              <span class="text-[#9898a3]">${p.badge}</span>
+            </div>
+            <h3 class="text-xl font-semibold text-[#f4f4f0] tracking-tight">${p.name}</h3>
+            <p class="text-sm text-[#9898a3] leading-relaxed">${p.description}</p>
+          </div>
+
+          <div class="space-y-4 pt-2">
+            <div class="flex flex-wrap gap-2">
+              ${p.tags.slice(0, 4).map((t) => `<span class="px-2 py-0.5 rounded bg-[#0a0a0c] border border-[#222228] text-[11px] font-mono text-[#9898a3]">${t}</span>`).join('')}
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-[#222228]">
+              <button type="button" data-project-id="${p.id}" class="open-project-btn text-xs font-mono text-[#e5a93c] hover:underline inline-flex items-center gap-1 cursor-pointer">
+                Inspect Architecture &rarr;
+              </button>
+              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[#9898a3] hover:text-[#f4f4f0]">
+                GitHub &nearr;
+              </a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('.open-project-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openProjectModal(btn.dataset.projectId));
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const active = b.dataset.filter === state.activeFilter;
+          b.className = active
+            ? 'filter-btn px-3.5 py-1.5 rounded text-xs font-mono bg-[#e5a93c] text-[#0a0a0c] font-semibold transition-colors'
+            : 'filter-btn px-3.5 py-1.5 rounded text-xs font-mono bg-[#111114] text-[#9898a3] border border-[#222228] hover:text-[#f4f4f0] transition-colors';
+        });
+        renderProjects();
+      });
+    });
+
+    const modal = document.getElementById('project-modal');
+    function openProjectModal(id) {
+      const p = PROJECTS.find((item) => item.id === id);
+      if (!p) return;
+      state.selectedProject = p;
+      document.getElementById('modal-category').textContent = `${p.category} • ${p.language}`;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-desc').textContent = p.description;
+      document.getElementById('modal-highlights').innerHTML = p.highlights
+        .map((h) => `<div class="flex items-start gap-2.5"><span class="text-[#e5a93c] mt-0.5">&rarr;</span><span>${h}</span></div>`)
+        .join('');
+      document.getElementById('modal-tags').innerHTML = p.tags
+        .map((t) => `<span class="px-2.5 py-1 rounded bg-[#0a0a0c] border border-[#222228] text-xs font-mono text-[#9898a3]">${t}</span>`)
+        .join('');
+      document.getElementById('modal-link').href = p.url;
+      modal.classList.remove('hidden');
+    }
+
+    function closeProjectModal() {
+      modal.classList.add('hidden');
+      state.selectedProject = null;
+    }
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeProjectModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeProjectModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeProjectModal();
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    let toastTimer = null;
+    function copyEmail() {
+      const email = 'rohitsarwadikar@gmail.com';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).catch(() => fallbackCopy(email));
+      } else {
+        fallbackCopy(email);
+      }
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+    function fallbackCopy(text) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(el);
+    }
+    document.getElementById('copy-email-hero').addEventListener('click', copyEmail);
+    document.getElementById('copy-email-footer').addEventListener('click', copyEmail);
+
+    // ---------- Three.js Immersive WebGL Scene (Amber & Alabaster Palette) ----------
+    let animFrameId = null;
+    function initThreeScene() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 1000);
+      camera.position.z = 26;
+
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      const outerGeo = new THREE.IcosahedronGeometry(6.4, 1);
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: 0xe5a93c,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.2
+      });
+      const outerCore = new THREE.Mesh(outerGeo, outerMat);
+      outerCore.position.set(8.2, 0.6, -2);
+      rootGroup.add(outerCore);
+
+      const innerGeo = new THREE.OctahedronGeometry(3.2, 0);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0xf4f4f0,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.28
+      });
+      const innerCore = new THREE.Mesh(innerGeo, innerMat);
+      innerCore.position.copy(outerCore.position);
+      rootGroup.add(innerCore);
+
+      const NODE_COUNT = 140;
+      const positions = new Float32Array(NODE_COUNT * 3);
+      const basePositions = [];
+      const velocities = [];
+
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const radius = 8 + Math.random() * 14;
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * Math.sin(phi) * Math.sin(theta) * 0.72;
+        const z = radius * Math.cos(phi) - 3;
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+        basePositions.push({ x, y, z, angle: theta, radius });
+        velocities.push({
+          vx: (Math.random() - 0.5) * 0.015,
+          vy: (Math.random() - 0.5) * 0.015,
+          vz: (Math.random() - 0.5) * 0.015
+        });
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particleMat = new THREE.PointsMaterial({
+        color: 0xe5a93c,
+        size: 0.2,
+        transparent: true,
+        opacity: 0.78
+      });
+      const particles = new THREE.Points(particleGeo, particleMat);
+      rootGroup.add(particles);
+
+      const maxEdges = NODE_COUNT * 4;
+      const linePositions = new Float32Array(maxEdges * 6);
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0x9898a3,
+        transparent: true,
+        opacity: 0.16
+      });
+      const lines = new THREE.LineSegments(lineGeo, lineMat);
+      rootGroup.add(lines);
+
+      function resize() {
+        const parent = canvas.parentElement;
+        const w = parent ? parent.clientWidth : window.innerWidth;
+        const h = parent ? parent.clientHeight : window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(h, 1);
+        camera.updateProjectionMatrix();
+        outerCore.position.x = w < 768 ? 0 : 8.2;
+        innerCore.position.x = outerCore.position.x;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      function updateParticles(t) {
+        const pos = particleGeo.attributes.position.array;
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const i3 = i * 3;
+          if (state.sceneMode === 'mesh') {
+            pos[i3] += velocities[i].vx;
+            pos[i3 + 1] += velocities[i].vy;
+            pos[i3 + 2] += velocities[i].vz;
+            if (Math.abs(pos[i3]) > 22) velocities[i].vx *= -1;
+            if (Math.abs(pos[i3 + 1]) > 14) velocities[i].vy *= -1;
+            if (Math.abs(pos[i3 + 2]) > 16) velocities[i].vz *= -1;
+          } else if (state.sceneMode === 'ring') {
+            const b = basePositions[i];
+            const a = b.angle + t * 0.25 + (i % 5) * 0.04;
+            const ringR = 10 + (i % 7) * 0.9;
+            pos[i3] = Math.cos(a) * ringR + (outerCore.position.x * 0.5);
+            pos[i3 + 1] = Math.sin(a * 2) * 2.4;
+            pos[i3 + 2] = Math.sin(a) * ringR - 2;
+          } else if (state.sceneMode === 'warp') {
+            pos[i3 + 2] += 0.16;
+            if (pos[i3 + 2] > 18) pos[i3 + 2] = -24;
+          }
+        }
+        particleGeo.attributes.position.needsUpdate = true;
+
+        let edgeIdx = 0;
+        const thresholdSq = state.sceneMode === 'warp' ? 0 : 28;
+        const lPos = lineGeo.attributes.position.array;
+        if (thresholdSq > 0) {
+          for (let i = 0; i < NODE_COUNT && edgeIdx < maxEdges; i++) {
+            const ax = pos[i * 3], ay = pos[i * 3 + 1], az = pos[i * 3 + 2];
+            for (let j = i + 1; j < NODE_COUNT && edgeIdx < maxEdges; j++) {
+              const dx = ax - pos[j * 3];
+              const dy = ay - pos[j * 3 + 1];
+              const dz = az - pos[j * 3 + 2];
+              if (dx * dx + dy * dy + dz * dz < thresholdSq) {
+                const k = edgeIdx * 6;
+                lPos[k] = ax; lPos[k + 1] = ay; lPos[k + 2] = az;
+                lPos[k + 3] = pos[j * 3]; lPos[k + 4] = pos[j * 3 + 1]; lPos[k + 5] = pos[j * 3 + 2];
+                edgeIdx++;
+              }
+            }
+          }
+        }
+        lineGeo.setDrawRange(0, edgeIdx * 2);
+        lineGeo.attributes.position.needsUpdate = true;
+      }
+
+      let clockTime = 0;
+      function animate() {
+        animFrameId = requestAnimationFrame(animate);
+        if (state.isPlaying) {
+          clockTime += 0.012;
+          outerCore.rotation.y += 0.0035;
+          outerCore.rotation.x += 0.0018;
+          innerCore.rotation.y -= 0.006;
+          innerCore.rotation.z += 0.003;
+          updateParticles(clockTime);
+        }
+        rootGroup.rotation.y += (mouseX * 0.22 - rootGroup.rotation.y) * 0.04;
+        rootGroup.rotation.x += (-mouseY * 0.14 - rootGroup.rotation.x) * 0.04;
+        renderer.render(scene, camera);
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animate();
+    }
+
+    const modeLabels = { mesh: 'Neural Mesh', ring: 'Cluster Ring', warp: 'Warp Field' };
+    document.querySelectorAll('.scene-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.sceneMode = btn.dataset.mode;
+        document.getElementById('hud-mode').textContent = modeLabels[state.sceneMode];
+        document.querySelectorAll('.scene-mode-btn').forEach((b) => {
+          const active = b.dataset.mode === state.sceneMode;
+          b.className = active
+            ? 'scene-mode-btn px-2.5 py-1 rounded text-[11px] font-mono border border-[#e5a93c]/60 bg-[#e5a93c]/15 text-[#e5a93c] transition-colors'
+            : 'scene-mode-btn px-2.5 py-1 rounded text-[11px] font-mono border border-[#222228] bg-[#0a0a0c] text-[#9898a3] hover:text-[#f4f4f0] transition-colors';
+        });
+      });
+    });
+
+    document.getElementById('toggle-3d-btn').addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('toggle-3d-label').textContent = state.isPlaying ? 'Pause' : 'Resume';
+    });
+
+    window.addEventListener('load', () => {
+      renderProjects();
+      initThreeScene();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
